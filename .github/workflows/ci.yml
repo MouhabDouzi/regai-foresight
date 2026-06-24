@@ -1,0 +1,36 @@
+name: CI — RegAI Foresight
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - name: Validate taxonomy
+        run: |
+          python -c "
+          import sys; sys.path.insert(0,'.')
+          from regai_foresight.models.risk_taxonomy import RISK_TAXONOMY, get_gap_score
+          assert len(RISK_TAXONOMY) == 10
+          for r in RISK_TAXONOMY:
+              gs = get_gap_score(r)
+              assert 0 <= gs <= 1, f'{r.id} gap score out of range'
+          print(f'Taxonomy OK: {len(RISK_TAXONOMY)} risks, avg gap score {sum(get_gap_score(r) for r in RISK_TAXONOMY)/len(RISK_TAXONOMY):.3f}')
+          "
+      - name: Validate predictions
+        run: |
+          python -c "
+          import sys; sys.path.insert(0,'.')
+          from regai_foresight.models.prediction_engine import RegulatoryPredictionEngine
+          engine = RegulatoryPredictionEngine()
+          preds = engine.predict_all()
+          assert len(preds) == 10
+          for p in preds:
+              assert p.baseline_year_min >= 2025
+              assert p.baseline_year_max > p.baseline_year_min
+          analysis = engine.portfolio_analysis()
+          assert analysis['regulations_before_2027'] >= 0
+          print(f'Predictions OK: {len(preds)} predictions validated')
+          "

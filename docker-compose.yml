@@ -1,0 +1,11 @@
+version: "3.9"
+services:
+  api:
+    build: .
+    ports: ["8001:8001"]
+    command: uvicorn regai_foresight.api.main:app --host 0.0.0.0 --port 8001
+  dashboard:
+    build: .
+    ports: ["8502:8502"]
+    depends_on: [api]
+    command: streamlit run regai_foresight/dashboard/app.py --server.port 8502 --server.address 0.0.0.0
