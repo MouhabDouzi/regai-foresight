@@ -117,6 +117,6 @@ RegAI Foresight gives BPI France's risk team **anticipatory intelligence** — n
 
 ---
 
-**Author:** Mouhab Douzi — SKEMA BBA Global Management, Corporate Finance Track  
+**Author:** Mouhab Douzi
 **Stage:** Talan Tunisie · Direction des Risques / Conformité / DSI · 2026  
 **GitHub:** [MouhabDouzi](https://github.com/MouhabDouzi)
